@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+    <title>Bad2Fat - Fitness Application</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&family=Cairo:wght@400;600;700;900&family=Geist:wght@100..900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#871a00",
+                        "primary-container": "#ac2d0e",
+                        "primary-fixed": "#ffdad2",
+                        "primary-fixed-dim": "#ffb4a3",
+                        "on-primary": "#ffffff",
+                        "on-primary-container": "#ffc8bc",
+                        "secondary": "#5c5f60",
+                        "secondary-container": "#e1e3e4",
+                        "on-secondary-container": "#626566",
+                        "tertiary": "#004f30",
+                        "tertiary-container": "#206845",
+                        "tertiary-fixed": "#aaf2c5",
+                        "on-tertiary-fixed": "#002111",
+                        "on-tertiary-fixed-variant": "#005232",
+                        "background": "#f8f9fa",
+                        "surface": "#f8f9fa",
+                        "surface-container": "#edeeef",
+                        "surface-container-low": "#f3f4f5",
+                        "surface-container-high": "#e7e8e9",
+                        "surface-container-lowest": "#ffffff",
+                        "on-surface": "#191c1d",
+                        "on-surface-variant": "#59413b",
+                        "outline-variant": "#e1bfb7"
+                    },
+                    fontFamily: {
+                        "ar": ["Cairo", "sans-serif"],
+                        "en": ["Geist", "sans-serif"],
+                        "display": ["Archivo Narrow", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .fill-icon { font-variation-settings: 'FILL' 1; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { font-family: 'Cairo', 'Geist', sans-serif; min-height: 100vh; }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen pb-24 select-none">
+
+    <!-- Header (Sticky Top Bar) -->
+    <header class="w-full top-0 sticky z-40 bg-surface shadow-sm flex justify-between items-center px-5 py-4">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-primary bg-primary/10 flex items-center justify-center font-bold text-primary">
+                W
+            </div>
+            <h1 class="font-display text-2xl text-primary italic font-black">Bad2Fat</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="toggleLanguage()" class="bg-surface-container hover:bg-surface-container-low px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 transition-all active:scale-95">
+                <span class="material-symbols-outlined text-sm">language</span>
+                <span id="lang-btn-text">English</span>
+            </button>
+            <div class="bg-primary-fixed text-primary px-3 py-1.5 rounded-full font-bold text-xs">
+                540 <span data-i18n="pts">نقاط</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-5 pt-6">
+
+        <!-- ================= PAGE 1: HOME DASHBOARD ================= -->
+        <div id="page-home" class="page-content space-y-6">
+            <section>
+                <p class="text-sm text-on-surface-variant" data-i18n="welcome">صباح الخير!</p>
+                <h2 class="text-2xl font-black mt-1" data-i18n="ready_workout">جاهز للوصول لهدفك اليوم؟</h2>
+            </section>
+
+            <!-- Bento Calorie Ring Card -->
+            <div class="bg-surface-container-lowest rounded-2xl p-6 shadow-sm border border-outline-variant/30 flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="relative w-48 h-48">
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-surface-container-high" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="8"></circle>
+                        <circle id="calorie-ring" class="text-primary progress-ring-circle" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" stroke-width="8"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                        <span class="font-display text-3xl font-bold text-primary" id="home-calories">1,240</span>
+                        <span class="text-xs text-on-surface-variant">/ 2,100 kcal</span>
+                    </div>
+                </div>
+
+                <div class="w-full mt-6 grid grid-cols-3 gap-1 border-t border-surface-container pt-4">
+                    <div class="text-center">
+                        <p class="text-xs text-on-surface-variant" data-i18n="protein">بروتين</p>
+                        <p class="font-bold text-primary">92g</p>
+                    </div>
+                    <div class="text-center border-x border-surface-container">
+                        <p class="text-xs text-on-surface-variant" data-i18n="carbs">كربوهيدرات</p>
+                        <p class="font-bold text-on-surface">145g</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs text-on-surface-variant" data-i18n="fats">دهون</p>
+                        <p class="font-bold text-on-surface">38g</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Cards: Steps & Water -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-tertiary-fixed rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 bg-white rounded-xl text-tertiary">
+                            <span class="material-symbols-outlined font-bold text-lg">directions_run</span>
+                        </div>
+                        <span class="text-xs font-bold text-on-tertiary-fixed-variant" data-i18n="steps">الخطوات اليوم</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-xl font-black text-on-tertiary-fixed">8,432</p>
+                        <div class="w-full h-1.5 bg-tertiary/20 rounded-full mt-2">
+                            <div class="h-full bg-tertiary w-4/5 rounded-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-high rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="p-2 bg-surface-container-lowest rounded-xl text-primary">
+                            <span class="material-symbols-outlined text-lg">water_drop</span>
+                        </div>
+                        <span class="text-xs font-bold text-on-surface-variant" data-i18n="hydration">الماء</span>
+                    </div>
+                    <div class="mt-3">
+                        <p class="text-xl font-black text-on-surface"><span id="water-val">1.8</span> <span class="text-xs font-normal" data-i18n="liters">لتر</span></p>
+                        <p class="text-[10px] text-on-surface-variant" data-i18n="water_goal">الهدف: 2.5L</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <section>
+                <h3 class="text-xs font-bold text-on-surface-variant mb-3" data-i18n="quick_actions">إجراءات سريعة</h3>
+                <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+                    <button onclick="switchTab('meals')" class="flex-none flex items-center gap-2 bg-primary text-on-primary px-4 py-2.5 rounded-xl text-xs font-bold active:scale-95 transition-transform shadow-md">
+                        <span class="material-symbols-outlined text-base">add_circle</span>
+                        <span data-i18n="action_log_meal">تسجيل وجبة</span>
+                    </button>
+                    <button onclick="addWater()" class="flex-none flex items-center gap-2 bg-secondary-container text-on-secondary-container px-4 py-2.5 rounded-xl text-xs font-bold active:scale-95 transition-transform">
+                        <span class="material-symbols-outlined text-base">local_drink</span>
+                        <span data-i18n="action_add_water">إضافة ماء</span>
+                    </button>
+                    <button onclick="alert('شاشة التمارين قادمة قريباً')" class="flex-none flex items-center gap-2 bg-secondary-container text-on-secondary-container px-4 py-2.5 rounded-xl text-xs font-bold active:scale-95 transition-transform">
+                        <span class="material-symbols-outlined text-base">fitness_center</span>
+                        <span data-i18n="action_track_workout">تمرين جديد</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= PAGE 2: DIARY PAGE ================= -->
+        <div id="page-diary" class="page-content space-y-6 hidden">
+            <section class="flex items-center justify-between">
+                <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container hover:bg-surface-container-high transition-all">
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+                <div class="text-center">
+                    <h2 class="text-base font-bold" data-i18n="today_date">اليوم</h2>
+                    <p class="text-xs text-on-surface-variant" data-i18n="day_wednesday">جدول الوجبات</p>
+                </div>
+                <button class="w-10 h-10 flex items-center justify-center rounded-xl bg-surface-container hover:bg-surface-container-high transition-all">
+                    <span class="material-symbols-outlined">calendar_today</span>
+                </button>
+            </section>
+
+            <div class="relative overflow-hidden rounded-2xl bg-surface-container-lowest p-6 shadow-sm border border-outline-variant/30">
+                <div class="flex justify-between items-end mb-4">
+                    <div>
+                        <span class="text-xs text-on-surface-variant font-bold uppercase" data-i18n="remaining">المتبقي</span>
+                        <div class="text-3xl text-primary font-black"><span id="diary-remaining">860</span> <span class="text-xs font-normal text-on-surface-variant">kcal</span></div>
+                    </div>
+                    <span class="text-xs text-on-surface-variant" data-i18n="goal">الهدف: 2,100</span>
+                </div>
+                <div class="w-full h-3 bg-surface-container rounded-full overflow-hidden">
+                    <div class="h-full bg-primary w-[59%] rounded-full shadow-md"></div>
+                </div>
+            </div>
+
+            <!-- Meals Breakdown -->
+            <div class="space-y-4">
+                <article class="bg-surface-container-lowest rounded-2xl border border-outline-variant/30 overflow-hidden shadow-sm">
+                    <div class="p-4 flex justify-between items-center bg-surface-container-low/50">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-primary">breakfast_dining</span>
+                            <h3 class="font-bold text-sm" data-i18n="breakfast">الإفطار</h3>
+                        </div>
+                        <button onclick="switchTab('meals')" class="flex items-center gap-1 text-tertiary font-bold text-xs hover:opacity-80">
+                            <span class="material-symbols-outlined text-base">add_circle</span>
+                            <span data-i18n="add">إضافة</span>
+                        </button>
+                    </div>
+                    <div class="px-4 py-2 divide-y divide-surface-container" id="diary-meals-list">
+                        <div class="py-3 flex justify-between items-center text-xs">
+                            <div>
+                                <p class="font-semibold" data-i18n="item_oatmeal">شوفان بالتوت البري</p>
+                                <p class="text-[10px] text-on-surface-variant">1 طبق (350 جرام)</p>
+                            </div>
+                            <span class="font-bold">340 kcal</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 3: MEALS SEARCH PAGE ================= -->
+        <div id="page-meals" class="page-content space-y-6 hidden">
+            <div class="flex items-center gap-2 bg-surface-container p-3 rounded-2xl border border-outline-variant/30">
+                <span class="material-symbols-outlined text-on-surface-variant">search</span>
+                <input type="text" id="meal-search" placeholder="بحث عن وجبة أو طعام..." class="bg-transparent border-none outline-none w-full text-sm" data-i18n-ph="search_placeholder"/>
+            </div>
+
+            <div class="space-y-3">
+                <p class="font-bold text-xs text-on-surface-variant" data-i18n="popular_meals">الوجبات الشائعة</p>
+                
+                <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm">صدر دجاج مشوي</p>
+                        <p class="text-xs text-on-surface-variant">165 سعرة / 100 جرام</p>
+                    </div>
+                    <button onclick="addMeal('صدر دجاج مشوي', 165)" class="bg-primary text-on-primary px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="add">إضافة</button>
+                </div>
+
+                <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm">سلطة خضراء مع زيت زيتون</p>
+                        <p class="text-xs text-on-surface-variant">120 سعرة / طبق</p>
+                    </div>
+                    <button onclick="addMeal('سلطة خضراء', 120)" class="bg-primary text-on-primary px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="add">إضافة</button>
+                </div>
+
+                <div class="bg-surface-container-lowest p-4 rounded-2xl border border-outline-variant/20 flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm">أرز أبيض مطبوخ</p>
+                        <p class="text-xs text-on-surface-variant">200 سعرة / كوب</p>
+                    </div>
+                    <button onclick="addMeal('أرز أبيض', 200)" class="bg-primary text-on-primary px-3 py-1.5 rounded-xl text-xs font-bold" data-i18n="add">إضافة</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= PAGE 4: PROFILE PAGE ================= -->
+        <div id="page-profile" class="page-content space-y-6 hidden">
+            <section class="flex flex-col items-center text-center space-y-3">
+                <div class="w-20 h-20 rounded-full border-4 border-primary bg-primary/10 flex items-center justify-center font-black text-3xl text-primary shadow-md">
+                    W
+                </div>
+                <div>
+                    <h2 class="text-xl font-black">المستخدم</h2>
+                    <p class="text-xs text-on-surface-variant flex items-center justify-center gap-1 mt-1">
+                        <span class="material-symbols-outlined text-sm">bolt</span> <span data-i18n="level">المستوى 14 - متقدم</span>
+                    </p>
+                </div>
+            </section>
+
+            <section class="space-y-3">
+                <div class="flex justify-between items-end">
+                    <h3 class="font-bold text-sm" data-i18n="goals">الأهداف الرياضية</h3>
+                    <button onclick="alert('تعديل الأهداف')" class="text-xs font-bold text-primary" data-i18n="edit">تعديل</button>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/30">
+                        <span class="material-symbols-outlined text-primary">monitor_weight</span>
+                        <p class="text-xs text-on-surface-variant mt-2" data-i18n="weight">الوزن الحالي</p>
+                        <p class="text-lg font-bold">78.5 <span class="text-xs font-normal">كجم</span></p>
+                    </div>
+                    <div class="bg-surface-container-lowest rounded-2xl p-4 shadow-sm border border-outline-variant/30">
+                        <span class="material-symbols-outlined text-tertiary">percent</span>
+                        <p class="text-xs text-on-surface-variant mt-2" data-i18n="fat">نسبة الدهون</p>
+                        <p class="text-lg font-bold">18.2 <span class="text-xs font-normal">%</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-surface-container-low rounded-2xl p-2 border border-outline-variant/20">
+                <button onclick="toggleLanguage()" class="w-full flex items-center justify-between p-3 hover:bg-surface-container rounded-xl transition-all">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">language</span>
+                        <span class="text-xs font-semibold" data-i18n="change_lang">لغة التطبيق</span>
+                    </div>
+                    <span class="text-xs font-bold text-on-surface-variant" id="current-lang-name">العربية</span>
+                </button>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Barcode Scanner Modal with Zoom Slider -->
+    <div id="camera-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col items-center justify-between p-6">
+        <div class="w-full flex justify-between items-center text-white">
+            <h3 class="font-bold text-base" data-i18n="scan_code">مسح كود المنتج</h3>
+            <button onclick="closeCamera()" class="material-symbols-outlined text-2xl">close</button>
+        </div>
+
+        <div id="reader" class="w-full max-w-sm rounded-3xl overflow-hidden bg-black border border-white/20"></div>
+
+        <div class="w-full max-w-xs bg-white/10 backdrop-blur-md p-4 rounded-2xl text-white space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+                <span data-i18n="zoom">التكبير (Zoom)</span>
+                <span id="zoom-value">1x</span>
+            </div>
+            <input type="range" id="zoom-range" min="1" max="5" step="0.1" value="1" oninput="applyZoom(this.value)" class="w-full accent-primary">
+        </div>
+    </div>
+
+    <!-- Floating Action Bar Button (Scanner) -->
+    <button onclick="openCamera()" class="fixed bottom-20 ltr:right-6 rtl:left-6 w-14 h-14 bg-primary text-on-primary rounded-full flex items-center justify-center shadow-2xl active:scale-95 transition-transform z-40">
+        <span class="material-symbols-outlined text-3xl">qr_code_scanner</span>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 w-full bg-surface-container shadow-lg flex justify-around items-center px-4 py-2 z-50 rounded-t-2xl border-t border-outline-variant/20">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center px-4 py-1 rounded-full text-primary font-bold">
+            <span class="material-symbols-outlined fill-icon">dashboard</span>
+            <span class="text-[10px]" data-i18n="nav_home">الرئيسية</span>
+        </button>
+        <button onclick="switchTab('diary')" id="nav-diary" class="nav-btn flex flex-col items-center px-4 py-1 rounded-full text-on-surface-variant">
+            <span class="material-symbols-outlined">event_note</span>
+            <span class="text-[10px]" data-i18n="nav_diary">اليوميات</span>
+        </button>
+        <button onclick="switchTab('meals')" id="nav-meals" class="nav-btn flex flex-col items-center px-4 py-1 rounded-full text-on-surface-variant">
+            <span class="material-symbols-outlined">restaurant_menu</span>
+            <span class="text-[10px]" data-i18n="nav_meals">الوجبات</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center px-4 py-1 rounded-full text-on-surface-variant">
+            <span class="material-symbols-outlined">person</span>
+            <span class="text-[10px]" data-i18n="nav_profile">البروفايل</span>
+        </button>
+    </nav>
+
+    <!-- Application Script Logic -->
+    <script>
+        const translations = {
+            ar: {
+                pts: "نقاط",
+                welcome: "صباح الخير!",
+                ready_workout: "جاهز للوصول لهدفك اليوم؟",
+                protein: "بروتين",
+                carbs: "كربوهيدرات",
+                fats: "دهون",
+                steps: "الخطوات اليوم",
+                hydration: "الماء",
+                liters: "لتر",
+                water_goal: "الهدف: 2.5L",
+                quick_actions: "إجراءات سريعة",
+                action_log_meal: "تسجيل وجبة",
+                action_add_water: "إضافة ماء",
+                action_track_workout: "تمرين جديد",
+                today_date: "اليوم",
+                day_wednesday: "جدول الوجبات",
+                remaining: "المتبقي",
+                goal: "الهدف: 2,100",
+                breakfast: "الإفطار",
+                add: "إضافة",
+                item_oatmeal: "شوفان بالتوت البري",
+                popular_meals: "الوجبات الشائعة",
+                level: "المستوى 14 - متقدم",
+                goals: "الأهداف الرياضية",
+                edit: "تعديل",
+                weight: "الوزن الحالي",
+                fat: "نسبة الدهون",
+                change_lang: "لغة التطبيق",
+                scan_code: "مسح كود المنتج",
+                zoom: "التكبير (Zoom)",
+                nav_home: "الرئيسية",
+                nav_diary: "اليوميات",
+                nav_meals: "الوجبات",
+                nav_profile: "البروفايل",
+                search_placeholder: "بحث عن وجبة أو طعام..."
+            },
+            en: {
+                pts: "pts",
+                welcome: "Good morning!",
+                ready_workout: "Ready to crush your goals?",
+                protein: "Protein",
+                carbs: "Carbs",
+                fats: "Fats",
+                steps: "Steps Today",
+                hydration: "Hydration",
+                liters: "Liters",
+                water_goal: "Goal: 2.5L",
+                quick_actions: "Quick Actions",
+                action_log_meal: "Log Meal",
+                action_add_water: "Add Water",
+                action_track_workout: "Track Workout",
+                today_date: "Today",
+                day_wednesday: "Meal Plan",
+                remaining: "Remaining",
+                goal: "Goal: 2,100",
+                breakfast: "Breakfast",
+                add: "ADD",
+                item_oatmeal: "Oatmeal with Blueberries",
+                popular_meals: "Popular Meals",
+                level: "Level 14 - Advanced",
+                goals: "Fitness Goals",
+                edit: "Edit",
+                weight: "Current Weight",
+                fat: "Body Fat",
+                change_lang: "App Language",
+                scan_code: "Scan Barcode",
+                zoom: "Zoom",
+                nav_home: "Home",
+                nav_diary: "Diary",
+                nav_meals: "Meals",
+                nav_profile: "Profile",
+                search_placeholder: "Search for food or meals..."
+            }
+        };
+
+        let currentLang = 'ar';
+        let html5QrCode = null;
+        let currentCalories = 1240;
+        let waterLiters = 1.8;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-primary', 'font-bold');
+                btn.classList.add('text-on-surface-variant');
+                const icon = btn.querySelector('.material-symbols-outlined');
+                if (icon) icon.classList.remove('fill-icon');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.add('text-primary', 'font-bold');
+            activeBtn.classList.remove('text-on-surface-variant');
+            const activeIcon = activeBtn.querySelector('.material-symbols-outlined');
+            if (activeIcon) activeIcon.classList.add('fill-icon');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                const key = el.getAttribute('data-i18n-ph');
+                if (translations[currentLang][key]) {
+                    el.placeholder = translations[currentLang][key];
+                }
+            });
+
+            document.getElementById('lang-btn-text').textContent = currentLang === 'ar' ? 'English' : 'العربية';
+            document.getElementById('current-lang-name').textContent = currentLang === 'ar' ? 'العربية' : 'English';
+        }
+
+        function openCamera() {
+            document.getElementById('camera-modal').classList.remove('hidden');
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    alert(`تم قراءة الكود: ${decodedText}`);
+                    closeCamera();
+                },
+                () => {}
+            );
+        }
+
+        function closeCamera() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    document.getElementById('camera-modal').classList.add('hidden');
+                }).catch(() => {
+                    document.getElementById('camera-modal').classList.add('hidden');
+                });
+            } else {
+                document.getElementById('camera-modal').classList.add('hidden');
+            }
+        }
+
+        function applyZoom(val) {
+            document.getElementById('zoom-value').textContent = `${val}x`;
+            const videoElement = document.querySelector("#reader video");
+            if (videoElement) {
+                videoElement.style.transform = `scale(${val})`;
+                videoElement.style.transformOrigin = "center center";
+            }
+        }
+
+        function addWater() {
+            waterLiters = (parseFloat(waterLiters) + 0.25).toFixed(1);
+            document.getElementById('water-val').textContent = waterLiters;
+            alert(currentLang === 'ar' ? 'تمت إضافة 250 مل من الماء!' : 'Added 250ml of water!');
+        }
+
+        function addMeal(name, cals) {
+            currentCalories += cals;
+            document.getElementById('home-calories').textContent = currentCalories.toLocaleString();
+            document.getElementById('diary-remaining').textContent = Math.max(0, 2100 - currentCalories).toLocaleString();
+
+            const mealsList = document.getElementById('diary-meals-list');
+            const newItem = document.createElement('div');
+            newItem.className = 'py-3 flex justify-between items-center text-xs';
+            newItem.innerHTML = `
+                <div>
+                    <p class="font-semibold">${name}</p>
+                    <p class="text-[10px] text-on-surface-variant">وجبة مضافة</p>
+                </div>
+                <span class="font-bold">${cals} kcal</span>
+            `;
+            mealsList.appendChild(newItem);
+
+            alert(currentLang === 'ar' ? `تمت إضافة ${name}` : `Added ${name}`);
+        }
+
+        // Animate Ring on Page Load
+        window.addEventListener('DOMContentLoaded', () => {
+            const circle = document.getElementById('calorie-ring');
+            if (circle) {
+                const radius = circle.r.baseVal.value;
+                const circumference = radius * 2 * Math.PI;
+                circle.style.strokeDasharray = `${circumference} ${circumference}`;
+                const offset = circumference - (0.59 * circumference);
+                setTimeout(() => {
+                    circle.style.strokeDashoffset = offset;
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>
